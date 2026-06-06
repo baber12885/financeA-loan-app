@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Payment Desk</title>
+    <style>
+        :root {
+            --bg-color: #f7f9fc;
+            --primary: #2563eb;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg-color); margin: 0; padding: 15px; display: flex; justify-content: center; min-height: 100vh; align-items: flex-start; }
+        
+        /* Premium Card Layout */
+        .wrapper { width: 100%; max-width: 430px; background: #ffffff; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.06); padding: 24px; margin-top: 10px; position: relative; overflow: hidden; }
+        
+        h2 { font-size: 20px; color: var(--text-dark); margin-top: 0; margin-bottom: 20px; font-weight: 700; text-align: center; }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 5px; }
+        input, select { width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 14px; background: #f8fafc; transition: all 0.2s; color: var(--text-dark); }
+        input:focus { border-color: var(--primary); outline: none; background: #fff; }
+        
+        .btn { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+        .btn:hover { background: #1d4ed8; }
+        
+        /* Admin Result */
+        .result-box { margin-top: 20px; padding: 16px; background: #f0fdf4; border: 1.5px dashed var(--success); border-radius: 14px; }
+        .url-display { word-break: break-all; font-size: 13px; color: var(--primary); font-weight: 600; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; margin: 8px 0; }
+        
+        /* Customer View UI (App Style) */
+        .app-header { display: flex; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; }
+        .app-logo { width: 45px; height: 45px; background: var(--primary); border-radius: 12px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; margin-right: 12px; text-transform: uppercase; }
+        .app-title-info { display: block; }
+        .app-name { font-weight: 700; font-size: 16px; color: var(--text-dark); }
+        .app-status { font-size: 12px; color: var(--danger); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+        
+        /* Main Due Card */
+        .due-card { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; padding: 20px; border-radius: 18px; margin-bottom: 20px; position: relative; }
+        .due-label { font-size: 12px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .due-amount { font-size: 32px; font-weight: 800; margin: 5px 0 12px 0; color: #ffffff; }
+        .due-meta { display: flex; justify-content: space-between; font-size: 12px; border-top: 1px solid #334155; padding-top: 10px; color: #cbd5e1; }
+        
+        /* Detail Rows */
+        .detail-group { background: #f8fafc; border-radius: 16px; padding: 8px 16px; margin-bottom: 20px; border: 1px solid #f1f5f9; }
+        .detail-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { color: var(--text-light); font-weight: 500; }
+        .detail-value { color: var(--text-dark); font-weight: 600; }
+        
+        /* Premium Gateway Modal/Drawer */
+        .gateway-overlay { position: fixed; bottom: 0; left: 0; right: 0; top: 0; background: rgba(0,0,0,0.4); z-index: 100; display: none; justify-content: center; align-items: flex-end; }
+        .gateway-sheet { width: 100%; max-width: 430px; background: white; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 24px; box-shadow: 0 -10px 25px rgba(0,0,0,0.1); animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .gateway-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px; }
+        .gateway-title { font-weight: 700; font-size: 15px; color: var(--text-dark); }
+        .close-btn { font-size: 20px; color: var(--text-light); cursor: pointer; font-weight: bold; }
+        
+        .upi-apps { display: flex; justify-content: space-around; margin: 20px 0; background: #f8fafc; padding: 15px; border-radius: 16px; }
+        .upi-item { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-dark); }
+        .upi-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; margin-bottom: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); font-size: 11px; margin-left: auto; margin-right: auto;}
+        
+        .gpay { background: #4285F4; } .phonepe { background: #5f259f; } .paytm { background: #00baf2; } .upi-generic { background: #ff9900; }
+        
+        .pay-box { background: #fffbeb; border: 1px solid #fef3c7; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 15px; }
+        .upi-string { font-size: 15px; font-weight: 700; color: #b45309; word-break: break-all; margin: 4px 0; }
+        
+        .toast { position: fixed; top: 20px; background: #1e293b; color: white; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; display: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    </style>
+</head>
+<body>
+
+<div class="toast" id="toastMessage">Copied!</div>
+
+<div class="wrapper" id="adminPanel">
+    <h2>App Repay Link Generator</h2>
+    <div class="form-group">
+        <label>App Name</label>
+        <input type="text" id="appName" placeholder="E.g. CashAdvance, SpeedLoan">
+    </div>
+    <div class="form-group">
+        <label>Customer Name</label>
+        <input type="text" id="custName" placeholder="Customer full name">
+    </div>
+    <div class="form-group">
+        <label>Customer Phone No.</label>
+        <input type="text" id="custPhone" placeholder="Customer mobile number">
+    </div>
+    <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="custDate">
+    </div>
+    <div class="form-group">
+        <label>Total Loan Amount (INR)</label>
+        <input type="number" id="loanAmt" placeholder="Total loan sanctioned">
+    </div>
+    <div class="form-group">
+        <label>Current Overdue Amount (INR)</label>
+        <input type="number" id="dueAmt" placeholder="Amount customer needs to pay now">
+    </div>
+    <div class="form-group">
+        <label>Receiver UPI ID</label>
+        <input type="text" id="custUpi" placeholder="Where you want to receive money">
+    </div>
+    <button class="btn" onclick="createPremiumLink()">Generate Secured Link</button>
+
+    <div class="result-box" id="resultBox" style="display: none;">
+        <label style="color: var(--success);">✔ Live App Link Generated:</label>
+        <div class="url-display" id="generatedUrl"></div>
+        <button class="btn" style="background: var(--success);" onclick="copyGeneratedLink()">Copy Link To Clipboard</button>
+    </div>
+</div>
+
+<div class="wrapper" id="customerView" style="display: none;">
+    <div class="app-header">
+        <div class="app-logo" id="viewLogo">L</div>
+        <div class="app-title-info">
+            <div class="app-name" id="viewAppName">LoanApp</div>
+            <div class="app-status">
+                <span style="display:inline-block; width:6px; height:6px; background:var(--danger); border-radius:50%;"></span>
+                Account Overdue - Action Required
+            </div>
+        </div>
+    </div>
+
+    <div class="due-card">
+        <div class="due-label">Total Outstanding Amount</div>
+        <div class="due-amount" id="viewDueAmount">₹0.00</div>
+        <div class="due-meta">
+            <div>Due Date: <span id="viewDueDate" style="font-weight:700;">-</span></div>
+            <div style="color: #fca5a5;">Status: <span style="font-weight:700; text-transform: uppercase;">Pending</span></div>
+        </div>
+    </div>
+
+    <div class="detail-group">
+        <div class="detail-row">
+            <span class="detail-label">Customer Name</span>
+            <span class="detail-value" id="viewCustName">-</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Registered Mobile</span>
+            <span class="detail-value" id="viewCustPhone">-</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Sanctioned Loan</span>
+            <span class="detail-value" id="viewLoanAmount">₹0.00</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Penalty & Interest</span>
+            <span class="detail-value" style="color: var(--danger);">Included</span>
+        </div>
+    </div>
+
+    <button class="btn" style="background: linear-gradient(to right, #2563eb, #1d4ed8);" onclick="openGateway()">Pay Outstanding Amount</button>
+    <p style="text-align:center; font-size:11px; color:var(--text-light); margin-top:15px;">🔒 256-bit Secure App Encryption</p>
+</div>
+
+<div class="gateway-overlay" id="gatewaySheet">
+    <div class="gateway-sheet">
+        <div class="gateway-header">
+            <div class="gateway-title">Secure UPI Payment Desk</div>
+            <div class="close-btn" onclick="closeGateway()">×</div>
+        </div>
+        
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:12px; border-radius:12px;">
+            <span style="font-size:13px; color:var(--text-light);">Payable Amount</span>
+            <span id="gatewayAmount" style="font-size:18px; font-weight:800; color:var(--text-dark);">₹0.00</span>
+        </div>
+
+        <p style="font-size:12px; font-weight:600; color:var(--text-dark); margin:15px 0 5px 0;">Select Preferred UPI App to Pay:</p>
+        <div class="upi-apps">
+            <div class="upi-item" onclick="showToast('Opening Google Pay...')">
+                <div class="upi-icon gpay">G-Pay</div>
+                <span>Google Pay</span>
+            </div>
+            <div class="upi-item" onclick="showToast('Opening PhonePe...')">
+                <div class="upi-icon phonepe">PPay</div>
+                <span>PhonePe</span>
+            </div>
+            <div class="upi-item" onclick="showToast('Opening Paytm...')">
+                <div class="upi-icon paytm">Paytm</div>
+                <span>Paytm</span>
+            </div>
+            <div class="upi-item" onclick="showToast('Opening BHIM UPI...')">
+                <div class="upi-icon upi-generic">UPI</div>
+                <span>BHIM UPI</span>
+            </div>
+        </div>
+
+        <div class="pay-box">
+            <div style="font-size:11px; color:#92400e; font-weight:600;">CLICK BELOW TO COPY APP RECOVERY UPI ID</div>
+            <div class="upi-string" id="gatewayUpi">loading@upi</div>
+            <button class="btn" style="background:#d97706; padding:8px; font-size:13px; margin-top:5px; border-radius:8px;" onclick="copyUpiIdOnly()">Copy UPI ID</button>
+        </div>
+
+        <div style="margin-top:15px;">
+            <label style="font-size:12px;">Enter 12-Digit Ref No. / UTR Number (After Payment)</label>
+            <input type="text" id="utrField" placeholder="Enter Ref No. here" maxlength="12" style="margin-top:5px; background:#fff;">
+            <button class="btn" style="margin-top:10px; background:var(--success);" onclick="submitUtrSuccess()">Verify & Confirm Repayment</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getQueryParam(param) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toastMessage');
+        toast.innerText = msg;
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 2500);
+    }
+
+    // Check link on load
+    const idData = getQueryParam('id');
+    if (idData) {
+        try {
+            const decoded = atob(idData);
+            const params = new URLSearchParams(decoded);
+            
+            const app = params.get('app') || 'Loan App';
+            const name = params.get('name');
+            const phone = params.get('ph');
+            const date = params.get('dt');
+            const lAmt = params.get('lamt');
+            const dAmt = params.get('damt');
+            const upi = params.get('upi');
+
+            if (name && dAmt && upi) {
+                document.getElementById('adminPanel').style.display = 'none';
+                document.getElementById('customerView').style.display = 'block';
+
+                document.getElementById('viewAppName').innerText = app;
+                document.getElementById('viewLogo').innerText = app.charAt(0);
+                document.getElementById('viewCustName').innerText = name;
+                document.getElementById('viewCustPhone').innerText = phone || 'Not Provided';
+                document.getElementById('viewDueDate').innerText = date || 'Immediate';
+                
+                const formattedDue = '₹' + parseFloat(dAmt).toLocaleString('en-IN');
+                document.getElementById('viewDueAmount').innerText = formattedDue;
+                document.getElementById('gatewayAmount').innerText = formattedDue;
+                document.getElementById('viewLoanAmount').innerText = lAmt ? '₹' + parseFloat(lAmt).toLocaleString('en-IN') : formattedDue;
+                
+                document.getElementById('gatewayUpi').innerText = upi;
+            }
+        } catch(e) {
+            console.error("Invalid secure payload");
+        }
+    }
+
+    function createPremiumLink() {
+        const app = document.getElementById('appName').value.trim();
+        const name = document.getElementById('custName').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        const date = document.getElementById('custDate').value;
+        const lAmt = document.getElementById('loanAmt').value.trim();
+        const dAmt = document.getElementById('dueAmt').value.trim();
+        const upi = document.getElementById('custUpi').value.trim();
+
+        if (!name || !dAmt || !upi) {
+            alert('App Name, Customer Name, Due Amount, and UPI ID are mandatory!');
+            return;
+        }
+
+        const rawQuery = `app=${encodeURIComponent(app)}&name=${encodeURIComponent(name)}&ph=${encodeURIComponent(phone)}&dt=${encodeURIComponent(date)}&lamt=${encodeURIComponent(lAmt)}&damt=${encodeURIComponent(dAmt)}&upi=${encodeURIComponent(upi)}`;
+        const secureToken = btoa(rawQuery);
+
+        const cleanUrl = window.location.href.split('?')[0];
+        const finalGeneratedUrl = `${cleanUrl}?id=${secureToken}`;
+
+        document.getElementById('generatedUrl').innerText = finalGeneratedUrl;
+        document.getElementById('resultBox').style.display = 'block';
+    }
+
+    function copyGeneratedLink() {
+        const txt = document.getElementById('generatedUrl').innerText;
+        navigator.clipboard.writeText(txt).then(() => {
+            showToast('Link copied successfully!');
+        });
+    }
+
+    function openGateway() {
+        document.getElementById('gatewaySheet').style.display = 'flex';
+    }
+
+    function closeGateway() {
+        document.getElementById('gatewaySheet').style.display = 'none';
+    }
+
+    function copyUpiIdOnly() {
+        const upiTxt = document.getElementById('gatewayUpi').innerText;
+        navigator.clipboard.writeText(upiTxt).then(() => {
+            showToast('UPI ID Copied to Clipboard!');
+        });
+    }
+
+    function submitUtrSuccess() {
+        const utr = document.getElementById('utrField').value.trim();
+        if (utr.length < 12) {
+            alert('Please enter a valid 12-digit UPI Ref/UTR number provided by your bank.');
+            return;
+        }
+        alert('Repayment Reference Received! Verification is in progress. Your account status will update within 10-15 minutes.');
+        closeGateway();
+        document.getElementById('utrField').value = '';
+    }
+</script>
+
+</body>
+</html>
